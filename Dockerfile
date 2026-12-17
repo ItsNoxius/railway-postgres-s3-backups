@@ -18,11 +18,12 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/bun.lock ./
 COPY --from=build /app/src ./src
 COPY --from=build /app/tsconfig.json ./
+COPY wait-for-db.sh ./
 
 ARG PG_VERSION='17'
 
 RUN apk add --update --no-cache postgresql${PG_VERSION}-client
 
-CMD pg_isready --dbname=$DATABASE_URL && \
+CMD ./wait-for-db.sh && \
     pg_dump --version && \
     bun run src/index.ts
